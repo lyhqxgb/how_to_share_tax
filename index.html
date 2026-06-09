@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>夫妻个税专项附加扣除分配计算器 · 2026年度</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --orange:#F3A04C;--orange-d:#D4831A;--orange-l:rgba(243,160,76,.12);
+  --blue:#2980B9;--blue-l:rgba(41,128,185,.10);
+  --purple:#8E44AD;--purple-l:rgba(142,68,173,.10);
+  --green:#27AE60;--green-l:rgba(39,174,96,.10);
+  --bg:#F0F2F5;--surface:#FFFFFF;--surface2:#F6F8FA;
+  --border:rgba(0,0,0,.09);--border2:rgba(0,0,0,.06);
+  --txt1:#1C1C28;--txt2:#5A5A72;--txt3:#9A9AB8;
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:20px;
+  --shadow:0 2px 12px rgba(0,0,0,.07);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  background:var(--bg);color:var(--txt1);min-height:100vh;
+  padding:28px 16px 80px;line-height:1.5;
+}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+button{cursor:pointer;border:none;background:none;font-family:inherit}
+
+.page-wrap{max-width:800px;margin:0 auto}
+
+/* Header */
+.page-head{text-align:center;margin-bottom:32px}
+.badge{
+  display:inline-block;
+  background:linear-gradient(135deg,var(--orange),var(--orange-d));
+  color:#fff;font-size:11px;font-weight:700;letter-spacing:.8px;
+  padding:4px 14px;border-radius:99px;margin-bottom:14px;
+  text-transform:uppercase;
+}
+.page-head h1{font-size:clamp(20px,4vw,28px);font-weight:800;color:var(--txt1);margin-bottom:10px;line-height:1.2}
+.page-head p{font-size:14px;color:var(--txt2);line-height:1.6}
+
+/* Steps */
+.steps{
+  display:flex;align-items:center;
+  max-width:800px;margin:0 auto 28px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:6px;box-shadow:var(--shadow);
+}
+.step{
+  flex:1;text-align:center;font-size:12px;font-weight:600;
+  padding:9px 4px;border-radius:var(--r-md);color:var(--txt3);
+}
+.step .sn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--bg);font-size:10px;font-weight:700;
+  margin-right:4px;vertical-align:middle;color:var(--txt2);
+}
+.step.on{background:linear-gradient(135deg,var(--orange),var(--orange-d));color:#fff}
+.step.on .sn{background:rgba(255,255,255,.25);color:#fff}
+
+/* Card */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-xl);padding:24px;
+  box-shadow:var(--shadow);margin-bottom:20px;
+}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.card-head h2{font-size:15px;font-weight:700;color:var(--txt1);flex:1}
+.card-head .accent-bar{width:4px;height:20px;border-radius:2px;flex-shrink:0;background:linear-gradient(180deg,var(--orange),var(--orange-d))}
+.card-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--bg);color:var(--txt3)}
+
+/* Income */
+.income-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:520px){.income-grid{grid-template-columns:1fr}}
+.person-box{border-radius:var(--r-lg);padding:18px;border:2px solid var(--border2);background:var(--surface2)}
+.person-box.h{border-color:rgba(41,128,185,.2)}
+.person-box.w{border-color:rgba(142,68,173,.2)}
+.person-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.avatar-h{background:var(--blue-l)}
+.avatar-w{background:var(--purple-l)}
+.person-name{font-size:14px;font-weight:700;color:var(--txt1)}
+.person-note{font-size:11px;color:var(--txt3)}
+.input-row{position:relative;margin-bottom:10px}
+.input-prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--txt3);pointer-events:none;user-select:none}
+.income-input{
+  width:100%;height:44px;border:1.5px solid var(--border);border-radius:var(--r-md);
+  background:#fff;color:var(--txt1);font-size:16px;font-weight:700;
+  padding:0 12px 0 30px;outline:none;transition:border-color .15s,box-shadow .15s;
+}
+.income-input:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(243,160,76,.15)}
+.rate-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid;margin-bottom:10px;
+}
+.rate-dot{width:6px;height:6px;border-radius:50%}
+.tax-preview{
+  font-size:12px;padding:8px 12px;border-radius:var(--r-sm);
+  background:rgba(0,0,0,.03);display:flex;justify-content:space-between;align-items:center;color:var(--txt2);
+}
+.tax-preview strong{font-weight:700;color:var(--txt1)}
+
+/* Ded items */
+.ded-list{display:flex;flex-direction:column;gap:10px}
+.ded-item{
+  border:2px solid var(--border2);border-radius:var(--r-lg);
+  padding:14px 16px;cursor:pointer;transition:border-color .15s,background .15s;background:var(--surface2);
+}
+.ded-item:hover{border-color:rgba(243,160,76,.4)}
+.ded-item.on{border-color:var(--orange);background:var(--orange-l)}
+.ded-top{display:flex;align-items:flex-start;gap:12px}
+.ded-chk{
+  width:20px;height:20px;border-radius:6px;border:2px solid var(--border);
+  background:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;transition:all .15s;color:transparent;
+}
+.ded-item.on .ded-chk{background:var(--orange);border-color:var(--orange);color:#fff}
+.ded-icon{font-size:18px;flex-shrink:0;margin-top:-1px}
+.ded-text{flex:1;min-width:0}
+.ded-name{font-size:13px;font-weight:700;color:var(--txt1);margin-bottom:2px}
+.ded-desc{font-size:11px;color:var(--txt3);line-height:1.5}
+.ded-amt{font-size:13px;font-weight:800;color:var(--orange-d);white-space:nowrap;align-self:center}
+.ded-sub{margin-top:12px;padding-top:12px;border-top:1px solid var(--border2);display:none}
+.ded-item.on .ded-sub{display:block}
+.sub-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sub-row:last-child{margin-bottom:0}
+.sub-label{font-size:12px;color:var(--txt2);white-space:nowrap}
+.seg{display:flex;border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden;background:#fff}
+.seg-opt{
+  padding:5px 10px;font-size:12px;font-weight:600;color:var(--txt2);
+  cursor:pointer;transition:all .12s;border-right:1px solid var(--border);
+}
+.seg-opt:last-child{border-right:none}
+.seg-opt:hover{background:var(--orange-l);color:var(--orange-d)}
+.seg-opt.on{background:var(--orange);color:#fff}
+
+/* 赡养老人特殊布局 */
+.elderly-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+@media(max-width:500px){.elderly-grid{grid-template-columns:1fr}}
+.elderly-side{
+  padding:12px;border-radius:var(--r-md);border:1px solid var(--border2);
+  background:#fff;
+}
+.elderly-side-title{
+  font-size:12px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px;
+}
+.elderly-side-title .side-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.elderly-result{
+  margin-top:8px;font-size:11px;font-weight:700;padding:5px 8px;
+  border-radius:6px;
+}
+.elderly-result.h{background:var(--blue-l);color:var(--blue)}
+.elderly-result.w{background:var(--purple-l);color:var(--purple)}
+
+.manual-input{
+  height:32px;width:130px;border:1px solid var(--border);
+  border-radius:var(--r-sm);background:#fff;color:var(--txt1);
+  padding:0 10px;font-size:13px;font-weight:600;outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+.manual-input:focus{border-color:var(--orange);box-shadow:0 0 0 2px rgba(243,160,76,.15)}
+.manual-hint{font-size:11px;color:var(--txt3)}
+
+/* Alloc */
+.alloc-list{display:flex;flex-direction:column;gap:12px}
+.alloc-item{border:1px solid var(--border2);border-radius:var(--r-lg);padding:16px;background:var(--surface2)}
+.alloc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.alloc-title{font-size:13px;font-weight:700;color:var(--txt1)}
+.alloc-total{font-size:12px;color:var(--txt3)}
+.alloc-persons{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:8px}
+.val-h{color:var(--blue)}
+.val-w{color:var(--purple)}
+input[type=range]{width:100%;height:5px;accent-color:var(--orange);cursor:pointer;margin-bottom:10px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{
+  height:26px;padding:0 11px;border:1px solid var(--border);
+  border-radius:99px;background:#fff;font-size:11px;font-weight:600;
+  color:var(--txt2);cursor:pointer;transition:all .12s;
+}
+.pill:hover{border-color:var(--orange);color:var(--orange-d)}
+.pill.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.alloc-notice{
+  font-size:11px;color:var(--txt3);padding:7px 10px;
+  background:rgba(0,0,0,.03);border-radius:var(--r-sm);line-height:1.5;
+}
+/* 赡养老人分配：固定两侧说明 */
+.elderly-alloc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:500px){.elderly-alloc-grid{grid-template-columns:1fr}}
+.elderly-alloc-side{
+  padding:12px;border-radius:var(--r-md);border:1px solid var(--border2);background:#fff;
+}
+.elderly-alloc-side .ea-label{font-size:11px;font-weight:700;margin-bottom:6px}
+.elderly-alloc-side.h .ea-label{color:var(--blue)}
+.elderly-alloc-side.w .ea-label{color:var(--purple)}
+.elderly-alloc-side .ea-val{font-size:15px;font-weight:800}
+.elderly-alloc-side.h .ea-val{color:var(--blue)}
+.elderly-alloc-side.w .ea-val{color:var(--purple)}
+.elderly-alloc-side .ea-note{font-size:11px;color:var(--txt3);margin-top:3px}
+
+/* Results */
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+@media(max-width:520px){.result-grid{grid-template-columns:1fr 1fr}}
+.metric{padding:16px;border-radius:var(--r-lg);border:1px solid var(--border2);background:var(--surface2)}
+.metric.star{background:linear-gradient(135deg,#E9F7EF,#D5F5E3);border-color:rgba(39,174,96,.25)}
+.metric-label{font-size:11px;font-weight:600;color:var(--txt2);margin-bottom:8px}
+.metric-value{font-size:22px;font-weight:800;line-height:1}
+.metric-sub{font-size:11px;color:var(--txt3);margin-top:5px}
+.bar-section{margin-bottom:20px}
+.bar-title{font-size:12px;font-weight:700;color:var(--txt2);margin-bottom:10px}
+.bar-row{margin-bottom:10px}
+.bar-labels{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.bar-track{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--border2)}
+.bar-fill{height:100%;border-radius:99px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.bar-h{background:linear-gradient(90deg,#5DADE2,var(--blue))}
+.bar-w{background:linear-gradient(90deg,#BB8FCE,var(--purple))}
+.advice{padding:16px 18px;border-radius:var(--r-lg);border:1px solid;font-size:13px;line-height:1.7;margin-bottom:20px}
+.advice.green{background:#EAFAF1;border-color:rgba(39,174,96,.3)}
+.advice.blue {background:#EBF5FB;border-color:rgba(41,128,185,.3)}
+.advice.amber{background:#FEF9E7;border-color:rgba(243,156,18,.3)}
+.advice.gray {background:var(--surface2);border-color:var(--border2)}
+.advice strong{font-weight:700}
+.advice .tip{font-size:11px;color:var(--txt3);display:block;margin-top:8px;line-height:1.6}
+.scenario-wrap{margin-bottom:20px}
+.scenario-title{font-size:12px;font-weight:700;color:var(--txt2);margin-bottom:10px}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{background:var(--bg);padding:9px 12px;text-align:left;font-weight:700;color:var(--txt2);border-bottom:1px solid var(--border)}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--border2);color:var(--txt1)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr.best{background:rgba(243,160,76,.07)}
+.best-tag{display:inline-block;background:var(--orange);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px;margin-left:6px}
+.tbl .g{color:var(--green);font-weight:700}
+details{border-top:1px solid var(--border2);padding-top:4px}
+summary{padding:10px 0;font-size:13px;font-weight:600;color:var(--orange-d);cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";font-size:10px;transition:transform .2s}
+details[open] summary::before{transform:rotate(90deg)}
+.rate-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.rate-tbl th{background:var(--bg);padding:8px 12px;text-align:left;font-weight:700;color:var(--txt2);border-bottom:1px solid var(--border)}
+.rate-tbl td{padding:8px 12px;border-bottom:1px solid var(--border2);color:var(--txt1)}
+.rate-tbl tr:last-child td{border-bottom:none}
+.rate-tbl tr.hl-h{background:var(--blue-l)}
+.rate-tbl tr.hl-w{background:var(--purple-l)}
+.rate-tbl tr.hl-b{background:var(--orange-l)}
+.rpill{display:inline-block;padding:2px 9px;border-radius:99px;font-weight:800;font-size:11px}
+.footer{text-align:center;margin-top:36px;font-size:11px;color:var(--txt3);line-height:1.8}
+@media(max-width:600px){.result-grid{grid-template-columns:1fr 1fr}.tbl th,.tbl td{padding:7px 8px;font-size:11px}}
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+<header class="page-head">
+  <div class="badge">2026 年度专项附加扣除标准</div>
+  <h1>夫妻个税专项附加扣除<br>分配最优化计算器</h1>
+  <p>依据七级超额累进税率，实时计算并推荐最优分配方案<br>让家庭合计退税（节税）金额最大化</p>
+</header>
+
+<nav class="steps">
+  <div class="step on"><span class="sn">1</span>填收入</div>
+  <div class="step on"><span class="sn">2</span>选项目</div>
+  <div class="step on"><span class="sn">3</span>调分配</div>
+  <div class="step on"><span class="sn">4</span>看结果</div>
+</nav>
+
+<!-- ① Income -->
+<section class="card">
+  <div class="card-head">
+    <div class="accent-bar"></div>
+    <h2>第一步 · 填写双方年应税收入</h2>
+    <span class="card-badge">扣除五险一金后</span>
+  </div>
+  <div class="income-grid">
+    <div class="person-box h">
+      <div class="person-top">
+        <div class="avatar avatar-h">👨</div>
+        <div><div class="person-name">丈夫</div><div class="person-note">综合所得年收入</div></div>
+      </div>
+      <div class="input-row">
+        <span class="input-prefix">¥</span>
+        <input id="incH" class="income-input" type="number" value="200000" min="0" step="1000">
+      </div>
+      <span id="chipH" class="rate-chip"></span>
+      <div class="tax-preview"><span>扣除前预计年税</span><strong id="prevTaxH">—</strong></div>
+    </div>
+    <div class="person-box w">
+      <div class="person-top">
+        <div class="avatar avatar-w">👩</div>
+        <div><div class="person-name">妻子</div><div class="person-note">综合所得年收入</div></div>
+      </div>
+      <div class="input-row">
+        <span class="input-prefix">¥</span>
+        <input id="incW" class="income-input" type="number" value="120000" min="0" step="1000">
+      </div>
+      <span id="chipW" class="rate-chip"></span>
+      <div class="tax-preview"><span>扣除前预计年税</span><strong id="prevTaxW">—</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- ② Ded Items -->
+<section class="card">
+  <div class="card-head">
+    <div class="accent-bar"></div>
+    <h2>第二步 · 勾选适用的专项附加扣除项目</h2>
+    <span class="card-badge" id="selCount">已选 0 项</span>
+  </div>
+  <div class="ded-list" id="dedList"></div>
+</section>
+
+<!-- ③ Alloc -->
+<section class="card">
+  <div class="card-head">
+    <div class="accent-bar"></div>
+    <h2>第三步 · 调整各项分配比例</h2>
+    <span class="card-badge">拖动滑块 / 快捷选择</span>
+  </div>
+  <div class="alloc-list" id="allocList">
+    <p style="font-size:13px;color:var(--txt3);padding:6px 0">请先在上方勾选扣除项目，分配区域将自动显示。</p>
+  </div>
+</section>
+
+<!-- ④ Results -->
+<section class="card">
+  <div class="card-head">
+    <div class="accent-bar"></div>
+    <h2>计算结果 · 智能建议</h2>
+  </div>
+  <div class="result-grid">
+    <div class="metric">
+      <div class="metric-label">👨 丈夫年税额</div>
+      <div class="metric-value" id="rH" style="color:var(--blue)">¥ 0</div>
+      <div class="metric-sub" id="rdH">扣除 ¥ 0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">👩 妻子年税额</div>
+      <div class="metric-value" id="rW" style="color:var(--purple)">¥ 0</div>
+      <div class="metric-sub" id="rdW">扣除 ¥ 0</div>
+    </div>
+    <div class="metric star">
+      <div class="metric-label">💰 家庭合计节税</div>
+      <div class="metric-value" id="rSaved" style="color:var(--green)">¥ 0</div>
+      <div class="metric-sub" id="rRate">税负降低 0%</div>
+    </div>
+  </div>
+  <div class="bar-section">
+    <div class="bar-title">双方税额分布</div>
+    <div class="bar-row">
+      <div class="bar-labels">
+        <span style="color:var(--blue);font-weight:600">👨 丈夫税额</span>
+        <span id="ratioH" style="color:var(--blue);font-weight:700">0%</span>
+      </div>
+      <div class="bar-track"><div id="barH" class="bar-fill bar-h" style="width:0%"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-labels">
+        <span style="color:var(--purple);font-weight:600">👩 妻子税额</span>
+        <span id="ratioW" style="color:var(--purple);font-weight:700">0%</span>
+      </div>
+      <div class="bar-track"><div id="barW" class="bar-fill bar-w" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div id="advice" class="advice gray">请完成上方步骤，系统将实时生成智能分配建议。</div>
+  <div id="scenWrap" class="scenario-wrap" style="display:none">
+    <div class="scenario-title">📊 三种分配方案对比（基于当前可分配项目总额）</div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>方案</th><th>丈夫扣除</th><th>妻子扣除</th>
+          <th style="color:var(--blue)">丈夫税额</th>
+          <th style="color:var(--purple)">妻子税额</th>
+          <th>合计节税</th>
+        </tr>
+      </thead>
+      <tbody id="scenBody"></tbody>
+    </table>
+  </div>
+  <details>
+    <summary>📋 查看综合所得七级超额累进税率表</summary>
+    <table class="rate-tbl">
+      <thead><tr><th>级次</th><th>应纳税所得额（元/年）</th><th>税率</th><th>速算扣除数（元）</th><th>当前适用</th></tr></thead>
+      <tbody id="rateTblBody"></tbody>
+    </table>
+  </details>
+</section>
+
+<footer class="footer">
+  本工具依据《个人所得税法》及 2026 年度专项附加扣除暂行办法计算，仅供参考，不构成正式税务建议。<br>
+  大病医疗须在汇算清缴阶段据实填报；最终结果以税务机关认定为准。<br>
+  <span style="margin-top:6px;display:block">© 2026 · 个税计算工具 · 所有计算均在本地浏览器完成，不上传任何信息</span>
+</footer>
+
+</div><!-- /page-wrap -->
+
+<script>
+'use strict';
+
+/* ── 税率表 ── */
+const TAX_BRACKETS = [
+  {max:36000,    rate:0.03, quick:0},
+  {max:144000,   rate:0.10, quick:2520},
+  {max:300000,   rate:0.20, quick:16920},
+  {max:420000,   rate:0.25, quick:31920},
+  {max:660000,   rate:0.30, quick:52920},
+  {max:960000,   rate:0.35, quick:85920},
+  {max:Infinity, rate:0.45, quick:181920},
+];
+const BRACKET_LABELS = [
+  '≤ 36,000','36,001 – 144,000','144,001 – 300,000',
+  '300,001 – 420,000','420,001 – 660,000','660,001 – 960,000','> 960,000',
+];
+const ANNUAL_STD = 60000;
+
+/* ── 扣除项目定义 ──
+   allocMode:
+     'split'  → 滑块 0/50/100，可任意分配
+     'any'    → 同 split，无限制说明
+     'one'    → 只能一方
+     'self'   → 本人（丈夫）
+     'self2'  → 本人（妻子）
+     'elderly'→ 特殊：丈夫方父母给丈夫，妻子方父母给妻子，分开配置
+*/
+const ITEMS = [
+  {
+    id:'child', icon:'👶', name:'子女教育 / 3岁以下婴幼儿照护',
+    desc:'每孩每月 2,000 元（3岁以下照护与子女教育同标准）；父母可选一方100%或各50%',
+    yearAmt: s => 2000 * 12 * (s.cnt||1),
+    hasCnt:true, cntMax:3,
+    allocMode:'split',
+    extraFields:[],
+  },
+  {
+    id:'elderly', icon:'👴', name:'赡养老人',
+    desc:'丈夫、妻子各自赡养各自父母，分别按独生子女/非独生子女标准计算。丈夫方扣除额固定归丈夫，妻子方扣除额固定归妻子，不可交叉分配。',
+    /* yearAmt 返回两侧合计（用于显示），实际分配在 totalAlloc 中单独处理 */
+    yearAmt: s => {
+      const h = (s.elderlyH==='single'?3000:1500)*12;
+      const w = (s.elderlyW==='single'?3000:1500)*12;
+      return (s.elderlyHEnabled?h:0) + (s.elderlyWEnabled?w:0);
+    },
+    hasCnt:false,
+    allocMode:'elderly',
+    extraFields:[],
+    isElderly:true,
+  },
+  {
+    id:'rent', icon:'🏠', name:'住房租金',
+    desc:'同城只能由承租人一方扣除；依城市规模分三档，800/1,100/1,500元/月',
+    yearAmt: s => ({tier1:1500,tier2:1100,tier3:800}[s.rentTier||'tier1'])*12,
+    hasCnt:false,
+    allocMode:'one',
+    extraFields:[
+      {key:'rentTier',label:'城市等级',
+        opts:[
+          {v:'tier1',l:'直辖市/省会/计划单列市 1,500元/月'},
+          {v:'tier2',l:'百万人口以上城市 1,100元/月'},
+          {v:'tier3',l:'其他城市 800元/月'},
+        ]
+      }
+    ],
+  },
+  {
+    id:'mortgage', icon:'🏡', name:'首套住房贷款利息',
+    desc:'每月 1,000 元定额，最长 240 个月；夫妻约定由一方100%扣除，或各50%',
+    yearAmt: () => 1000*12,
+    hasCnt:false,
+    allocMode:'split',
+    extraFields:[],
+  },
+  {
+    id:'medical', icon:'🏥', name:'大病医疗',
+    desc:'个人自付医药费超 15,000元的部分，最高 80,000元/年，汇算清缴时据实扣除；可由本人或配偶一方扣除',
+    yearAmt: s => Math.max(0,Math.min(80000,(s.medAmt||0)-15000)),
+    hasCnt:false,
+    isManual:true, manualKey:'medAmt', manualLabel:'个人自付医药费总额（元/年）',
+    allocMode:'one',
+    extraFields:[],
+  },
+  {
+    id:'edu', icon:'📚', name:'继续教育（丈夫本人）',
+    desc:'学历教育 400元/月（最长48个月）；职业资格证书取得当年 3,600元；由纳税人本人扣除，不可转移',
+    yearAmt: s => s.eduType==='cert'?3600:400*12,
+    hasCnt:false,
+    allocMode:'self',
+    extraFields:[
+      {key:'eduType',label:'类型',
+        opts:[{v:'degree',l:'学历（学位）教育 400元/月'},{v:'cert',l:'职业资格证书 3,600元/年'}]
+      }
+    ],
+  },
+  {
+    id:'edu2', icon:'📖', name:'继续教育（妻子本人）',
+    desc:'同上，由妻子本人扣除，不可转移给丈夫',
+    yearAmt: s => s.edu2Type==='cert2'?3600:400*12,
+    hasCnt:false,
+    allocMode:'self2',
+    extraFields:[
+      {key:'edu2Type',label:'类型',
+        opts:[{v:'degree2',l:'学历（学位）教育 400元/月'},{v:'cert2',l:'职业资格证书 3,600元/年'}]
+      }
+    ],
+  },
+];
+
+/* ── 全局状态 ── */
+const ST = {
+  incH:200000, incW:120000,
+  items:{},
+};
+ITEMS.forEach(it => {
+  const s = {enabled:false, allocH:1.0, cnt:1};
+  if(it.id==='elderly'){
+    s.elderlyHEnabled = true;   // 丈夫方父母是否需要赡养
+    s.elderlyH = 'single';       // 丈夫是否独生子女
+    s.elderlyWEnabled = true;
+    s.elderlyW = 'single';       // 妻子是否独生子女
+  }
+  if(it.id==='rent')    s.rentTier='tier1';
+  if(it.id==='medical') s.medAmt=0;
+  if(it.id==='edu')     {s.eduType='degree'; s.allocH=1.0;}
+  if(it.id==='edu2')    {s.edu2Type='degree2'; s.allocH=0.0;}
+  it.extraFields && it.extraFields.forEach(f=>{ if(!(f.key in s)) s[f.key]=f.opts[0].v; });
+  ST.items[it.id]=s;
+});
+
+/* ── 工具函数 ── */
+function calcTax(income, ded){
+  const t=Math.max(0,income-ANNUAL_STD-ded);
+  for(const b of TAX_BRACKETS){ if(t<=b.max) return Math.max(0,t*b.rate-b.quick); }
+  return 0;
+}
+function margRate(income,ded=0){
+  const t=Math.max(0,income-ANNUAL_STD-ded);
+  for(const b of TAX_BRACKETS){ if(t<=b.max) return b.rate; }
+  return 0.45;
+}
+function itemAmt(it){
+  const s=ST.items[it.id];
+  return s.enabled ? it.yearAmt(s) : 0;
+}
+
+/* 核心分配函数：计算丈夫总扣除额 & 妻子总扣除额 */
+function totalAlloc(){
+  let h=0, w=0;
+  ITEMS.forEach(it=>{
+    const s=ST.items[it.id];
+    if(!s.enabled) return;
+
+    if(it.id==='elderly'){
+      // 丈夫方父母扣除额强制归丈夫；妻子方父母扣除额强制归妻子
+      if(s.elderlyHEnabled) h += (s.elderlyH==='single'?3000:1500)*12;
+      if(s.elderlyWEnabled) w += (s.elderlyW==='single'?3000:1500)*12;
+      return;
+    }
+    if(it.allocMode==='self') { h += it.yearAmt(s); return; }
+    if(it.allocMode==='self2'){ w += it.yearAmt(s); return; }
+
+    const a = it.yearAmt(s);
+    h += a * s.allocH;
+    w += a * (1-s.allocH);
+  });
+  return {h,w};
+}
+
+/* 可灵活分配的项目总额（用于方案对比表） */
+function flexAlloc(){
+  let total=0;
+  ITEMS.forEach(it=>{
+    const s=ST.items[it.id];
+    if(!s.enabled) return;
+    if(['elderly','self','self2'].includes(it.allocMode)) return;
+    total += it.yearAmt(s);
+  });
+  return total;
+}
+
+const fmt = n => '¥\u00A0'+Math.round(n).toLocaleString('zh-CN');
+const fmtP = n => n.toFixed(1)+'%';
+
+/* ── 税率芯片 ── */
+const CHIP_STYLE = {
+  0:   {bg:'#EAFAF1',fg:'#27AE60',bc:'rgba(39,174,96,.35)',  dot:'#27AE60'},
+  0.03:{bg:'#EEF7FF',fg:'#2980B9',bc:'rgba(41,128,185,.35)', dot:'#2980B9'},
+  0.10:{bg:'#EBF5FB',fg:'#1A6FA0',bc:'rgba(26,111,160,.35)', dot:'#1A6FA0'},
+  0.20:{bg:'#FEF9E7',fg:'#B7770D',bc:'rgba(183,119,13,.35)', dot:'#B7770D'},
+  0.25:{bg:'#FEF9E7',fg:'#9A6008',bc:'rgba(154,96,8,.35)',   dot:'#9A6008'},
+  0.30:{bg:'#FFF0EE',fg:'#C0392B',bc:'rgba(192,57,43,.35)',  dot:'#C0392B'},
+  0.35:{bg:'#FFF0EE',fg:'#A93226',bc:'rgba(169,50,38,.35)',  dot:'#A93226'},
+  0.45:{bg:'#F9EBEA',fg:'#8B0000',bc:'rgba(139,0,0,.35)',    dot:'#8B0000'},
+};
+const RPILL = {
+  0.03:'background:#EEF7FF;color:#2980B9',0.10:'background:#EEF7FF;color:#1A6FA0',
+  0.20:'background:#FEF9E7;color:#B7770D',0.25:'background:#FEF9E7;color:#9A6008',
+  0.30:'background:#FFF0EE;color:#C0392B',0.35:'background:#FFF0EE;color:#A93226',
+  0.45:'background:#F9EBEA;color:#8B0000',
+};
+function setChip(el,rate){
+  const cs=CHIP_STYLE[rate]||CHIP_STYLE[0.03];
+  el.style.cssText=`background:${cs.bg};color:${cs.fg};border-color:${cs.bc}`;
+  el.innerHTML=`<span class="rate-dot" style="background:${cs.dot}"></span>边际税率&nbsp;<strong>${(rate*100).toFixed(0)}%</strong>`;
+}
+
+/* ── 渲染扣除项目列表 ── */
+function renderDedList(){
+  const list=document.getElementById('dedList');
+  list.innerHTML='';
+  let cnt=0;
+  ITEMS.forEach(it=>{
+    const s=ST.items[it.id];
+    if(s.enabled) cnt++;
+    const yr=itemAmt(it);
+    const div=document.createElement('div');
+    div.className='ded-item'+(s.enabled?' on':'');
+    div.dataset.id=it.id;
+
+    let subHtml='';
+    if(it.hasCnt){
+      const btns=Array.from({length:it.cntMax},(_,i)=>i+1).map(n=>
+        `<button class="seg-opt${s.cnt===n?' on':''}" data-id="${it.id}" data-cnt="${n}">${n}孩</button>`
+      ).join('');
+      subHtml+=`<div class="sub-row"><span class="sub-label">孩子数量：</span><div class="seg">${btns}</div></div>`;
+    }
+
+    /* 赡养老人：特殊双侧配置 */
+    if(it.id==='elderly'){
+      const amtH=(s.elderlyH==='single'?3000:1500)*12;
+      const amtW=(s.elderlyW==='single'?3000:1500)*12;
+      subHtml+=`<div class="elderly-grid">
+        <div class="elderly-side">
+          <div class="elderly-side-title">
+            <span class="side-dot" style="background:var(--blue)"></span>👨 丈夫方父母
+          </div>
+          <div class="sub-row">
+            <span class="sub-label">需要赡养：</span>
+            <div class="seg">
+              <button class="seg-opt${s.elderlyHEnabled?' on':''}" data-id="elderly" data-key="elderlyHEnabled" data-val="true">是</button>
+              <button class="seg-opt${!s.elderlyHEnabled?' on':''}" data-id="elderly" data-key="elderlyHEnabled" data-val="false">否</button>
+            </div>
+          </div>
+          ${s.elderlyHEnabled?`<div class="sub-row">
+            <span class="sub-label">丈夫身份：</span>
+            <div class="seg">
+              <button class="seg-opt${s.elderlyH==='single'?' on':''}" data-id="elderly" data-key="elderlyH" data-val="single">独生子女 3,000元/月</button>
+              <button class="seg-opt${s.elderlyH==='multi'?' on':''}" data-id="elderly" data-key="elderlyH" data-val="multi">非独生子女 ≤1,500元/月</button>
+            </div>
+          </div>
+          <div class="elderly-result h">丈夫方可扣：${fmt(amtH)}/年，固定归丈夫</div>`
+          :'<div class="alloc-notice" style="margin-top:4px">丈夫方无需赡养，此侧不产生扣除额</div>'}
+        </div>
+        <div class="elderly-side">
+          <div class="elderly-side-title">
+            <span class="side-dot" style="background:var(--purple)"></span>👩 妻子方父母
+          </div>
+          <div class="sub-row">
+            <span class="sub-label">需要赡养：</span>
+            <div class="seg">
+              <button class="seg-opt${s.elderlyWEnabled?' on':''}" data-id="elderly" data-key="elderlyWEnabled" data-val="true">是</button>
+              <button class="seg-opt${!s.elderlyWEnabled?' on':''}" data-id="elderly" data-key="elderlyWEnabled" data-val="false">否</button>
+            </div>
+          </div>
+          ${s.elderlyWEnabled?`<div class="sub-row">
+            <span class="sub-label">妻子身份：</span>
+            <div class="seg">
+              <button class="seg-opt${s.elderlyW==='single'?' on':''}" data-id="elderly" data-key="elderlyW" data-val="single">独生子女 3,000元/月</button>
+              <button class="seg-opt${s.elderlyW==='multi'?' on':''}" data-id="elderly" data-key="elderlyW" data-val="multi">非独生子女 ≤1,500元/月</button>
+            </div>
+          </div>
+          <div class="elderly-result w">妻子方可扣：${fmt(amtW)}/年，固定归妻子</div>`
+          :'<div class="alloc-notice" style="margin-top:4px">妻子方无需赡养，此侧不产生扣除额</div>'}
+        </div>
+      </div>`;
+    } else {
+      it.extraFields && it.extraFields.forEach(f=>{
+        const btns=f.opts.map(o=>
+          `<button class="seg-opt${s[f.key]===o.v?' on':''}" data-id="${it.id}" data-key="${f.key}" data-val="${o.v}">${o.l}</button>`
+        ).join('');
+        subHtml+=`<div class="sub-row"><span class="sub-label">${f.label}：</span><div class="seg">${btns}</div></div>`;
+      });
+      if(it.isManual){
+        subHtml+=`<div class="sub-row">
+          <span class="sub-label">${it.manualLabel}：</span>
+          <input type="number" class="manual-input" data-id="${it.id}" data-key="${it.manualKey}"
+            value="${s[it.manualKey]||0}" min="0" max="500000" step="1000">
+          <span class="manual-hint">→ 可扣额：${yr>0?fmt(yr):'需超过 ¥15,000'}</span>
+        </div>`;
+      }
+    }
+
+    div.innerHTML=`
+      <div class="ded-top">
+        <div class="ded-chk">${s.enabled?'✓':''}</div>
+        <div class="ded-icon">${it.icon}</div>
+        <div class="ded-text">
+          <div class="ded-name">${it.name}</div>
+          <div class="ded-desc">${it.desc}</div>
+        </div>
+        <div class="ded-amt">${s.enabled&&yr>0?fmt(yr)+'/年':''}</div>
+      </div>
+      ${subHtml?`<div class="ded-sub">${subHtml}</div>`:''}
+    `;
+    list.appendChild(div);
+  });
+
+  document.getElementById('selCount').textContent=`已选 ${cnt} 项`;
+
+  /* 事件 */
+  list.querySelectorAll('.ded-item').forEach(el=>{
+    el.addEventListener('click',e=>{
+      if(e.target.closest('.seg-opt')||e.target.closest('.manual-input')) return;
+      const id=el.dataset.id;
+      ST.items[id].enabled=!ST.items[id].enabled;
+      renderDedList(); renderAllocList(); compute();
+    });
+  });
+  list.querySelectorAll('.seg-opt[data-cnt]').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.stopPropagation();
+      ST.items[btn.dataset.id].cnt=Number(btn.dataset.cnt);
+      renderDedList(); renderAllocList(); compute();
+    });
+  });
+  list.querySelectorAll('.seg-opt[data-key]').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.stopPropagation();
+      const id=btn.dataset.id, key=btn.dataset.key;
+      // bool 类型的特殊处理
+      if(btn.dataset.val==='true')  ST.items[id][key]=true;
+      else if(btn.dataset.val==='false') ST.items[id][key]=false;
+      else ST.items[id][key]=btn.dataset.val;
+      renderDedList(); renderAllocList(); compute();
+    });
+  });
+  list.querySelectorAll('.manual-input').forEach(inp=>{
+    inp.addEventListener('input',e=>{
+      e.stopPropagation();
+      ST.items[inp.dataset.id][inp.dataset.key]=Math.max(0,Number(inp.value)||0);
+      renderDedList(); renderAllocList(); compute();
+    });
+    inp.addEventListener('click',e=>e.stopPropagation());
+  });
+}
+
+/* ── 渲染分配区域 ── */
+function renderAllocList(){
+  const list=document.getElementById('allocList');
+  const active=ITEMS.filter(it=>ST.items[it.id].enabled);
+  if(!active.length){
+    list.innerHTML='<p style="font-size:13px;color:var(--txt3);padding:6px 0">请先在上方勾选扣除项目。</p>';
+    return;
+  }
+  list.innerHTML='';
+
+  active.forEach(it=>{
+    const s=ST.items[it.id];
+    const div=document.createElement('div');
+    div.className='alloc-item';
+
+    /* 赡养老人：特殊展示 */
+    if(it.id==='elderly'){
+      const amtH=s.elderlyHEnabled?(s.elderlyH==='single'?3000:1500)*12:0;
+      const amtW=s.elderlyWEnabled?(s.elderlyW==='single'?3000:1500)*12:0;
+      div.innerHTML=`
+        <div class="alloc-head">
+          <span class="alloc-title">👴 赡养老人</span>
+          <span class="alloc-total">年扣合计：${fmt(amtH+amtW)}</span>
+        </div>
+        <div class="alloc-notice" style="margin-bottom:12px">
+          🔒 赡养老人扣除额不可夫妻间转移：丈夫方父母的扣除额固定归丈夫，妻子方父母的扣除额固定归妻子。
+        </div>
+        <div class="elderly-alloc-grid">
+          <div class="elderly-alloc-side h">
+            <div class="ea-label">👨 丈夫扣除额（丈夫方父母）</div>
+            <div class="ea-val">${fmt(amtH)}</div>
+            <div class="ea-note">${s.elderlyHEnabled?(s.elderlyH==='single'?'独生子女 3,000元/月':'非独生子女 1,500元/月'):'未启用'}</div>
+          </div>
+          <div class="elderly-alloc-side w">
+            <div class="ea-label">👩 妻子扣除额（妻子方父母）</div>
+            <div class="ea-val">${fmt(amtW)}</div>
+            <div class="ea-note">${s.elderlyWEnabled?(s.elderlyW==='single'?'独生子女 3,000元/月':'非独生子女 1,500元/月'):'未启用'}</div>
+          </div>
+        </div>
+      `;
+      list.appendChild(div); return;
+    }
+
+    /* 固定归丈夫 */
+    if(it.allocMode==='self'){
+      div.innerHTML=`
+        <div class="alloc-head">
+          <span class="alloc-title">${it.icon} ${it.name}</span>
+          <span class="alloc-total">年扣 ${fmt(it.yearAmt(s))}</span>
+        </div>
+        <div class="alloc-notice">🔒 继续教育由纳税人本人扣除，不可转移。此项固定由丈夫扣除。</div>
+      `;
+      list.appendChild(div); return;
+    }
+    /* 固定归妻子 */
+    if(it.allocMode==='self2'){
+      div.innerHTML=`
+        <div class="alloc-head">
+          <span class="alloc-title">${it.icon} ${it.name}</span>
+          <span class="alloc-total">年扣 ${fmt(it.yearAmt(s))}</span>
+        </div>
+        <div class="alloc-notice">🔒 继续教育由纳税人本人扣除，不可转移。此项固定由妻子扣除。</div>
+      `;
+      list.appendChild(div); return;
+    }
+
+    const amt=it.yearAmt(s);
+    const aH=s.allocH, aW=1-aH;
+    let ctrlHtml='';
+
+    if(it.allocMode==='one'){
+      ctrlHtml=`
+        <div class="alloc-notice" style="margin-bottom:10px">ℹ️ 此项只能由一方扣除（住房租金须为合同承租人）。</div>
+        <div class="pills">
+          <button class="pill${aH===1?' on':''}" data-id="${it.id}" data-r="1.0">👨 全部给丈夫</button>
+          <button class="pill${aH===0?' on':''}" data-id="${it.id}" data-r="0.0">👩 全部给妻子</button>
+        </div>
+      `;
+    } else {
+      ctrlHtml=`
+        <div class="alloc-persons">
+          <span class="val-h" id="vH_${it.id}">👨 丈夫：${fmt(Math.round(amt*aH))}</span>
+          <span class="val-w" id="vW_${it.id}">👩 妻子：${fmt(Math.round(amt*aW))}</span>
+        </div>
+        <input type="range" min="0" max="100" step="50" value="${Math.round(aH*100)}" data-id="${it.id}" class="alloc-range">
+        <div class="pills">
+          <button class="pill${aH===1?' on':''}"   data-id="${it.id}" data-r="1.0">全给丈夫</button>
+          <button class="pill${aH===0.5?' on':''}" data-id="${it.id}" data-r="0.5">各 50%</button>
+          <button class="pill${aH===0?' on':''}"   data-id="${it.id}" data-r="0.0">全给妻子</button>
+        </div>
+      `;
+    }
+
+    div.innerHTML=`
+      <div class="alloc-head">
+        <span class="alloc-title">${it.icon} ${it.name}</span>
+        <span class="alloc-total">年扣总额：${fmt(amt)}</span>
+      </div>
+      ${ctrlHtml}
+    `;
+    list.appendChild(div);
+  });
+
+  /* 滑块事件 */
+  list.querySelectorAll('.alloc-range').forEach(rng=>{
+    rng.addEventListener('input',()=>{
+      const id=rng.dataset.id, v=Number(rng.value)/100;
+      ST.items[id].allocH=v;
+      const it=ITEMS.find(x=>x.id===id);
+      const amt=it.yearAmt(ST.items[id]);
+      const vH=list.querySelector('#vH_'+id), vW=list.querySelector('#vW_'+id);
+      if(vH) vH.textContent=`👨 丈夫：${fmt(Math.round(amt*v))}`;
+      if(vW) vW.textContent=`👩 妻子：${fmt(Math.round(amt*(1-v)))}`;
+      list.querySelectorAll(`.pill[data-id="${id}"]`).forEach(p=>{
+        p.classList.toggle('on',Number(p.dataset.r)===v);
+      });
+      compute();
+    });
+  });
+  list.querySelectorAll('.pill[data-r]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      ST.items[btn.dataset.id].allocH=Number(btn.dataset.r);
+      renderAllocList(); compute();
+    });
+  });
+}
+
+/* ── 渲染税率表 ── */
+function renderRateTable(){
+  const mrH=margRate(ST.incH), mrW=margRate(ST.incW);
+  const body=document.getElementById('rateTblBody');
+  body.innerHTML=TAX_BRACKETS.map((b,i)=>{
+    const isH=b.rate===mrH, isW=b.rate===mrW;
+    const cls=isH&&isW?'hl-b':isH?'hl-h':isW?'hl-w':'';
+    const who=isH&&isW?'👨👩 双方':isH?'👨 丈夫':isW?'👩 妻子':'—';
+    const cs=RPILL[b.rate]||'';
+    return `<tr class="${cls}">
+      <td>${i+1}</td>
+      <td>${BRACKET_LABELS[i]}</td>
+      <td><span class="rpill" style="${cs}">${(b.rate*100).toFixed(0)}%</span></td>
+      <td>${b.quick.toLocaleString('zh-CN')}</td>
+      <td>${who}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── 主计算 ── */
+function compute(){
+  const {h:dH, w:dW}=totalAlloc();
+  const taxH0=calcTax(ST.incH,0), taxW0=calcTax(ST.incW,0);
+  const taxH=calcTax(ST.incH,dH), taxW=calcTax(ST.incW,dW);
+  const saved=(taxH0+taxW0)-(taxH+taxW);
+  const base=taxH0+taxW0;
+  const savedRate=base>0?saved/base*100:0;
+  const total=taxH+taxW;
+
+  /* 指标 */
+  document.getElementById('rH').textContent=fmt(taxH);
+  document.getElementById('rW').textContent=fmt(taxW);
+  document.getElementById('rSaved').textContent=fmt(saved);
+  document.getElementById('rdH').textContent=`扣除 ${fmt(dH)}`;
+  document.getElementById('rdW').textContent=`扣除 ${fmt(dW)}`;
+  document.getElementById('rRate').textContent=`税负降低 ${fmtP(savedRate)}`;
+
+  /* 条形图 */
+  const pH=total>0?(taxH/total*100):50, pW=total>0?(taxW/total*100):50;
+  document.getElementById('barH').style.width=fmtP(pH);
+  document.getElementById('barW').style.width=fmtP(pW);
+  document.getElementById('ratioH').textContent=fmtP(pH);
+  document.getElementById('ratioW').textContent=fmtP(pW);
+
+  /* 收入卡更新 */
+  const mrH=margRate(ST.incH), mrW=margRate(ST.incW);
+  setChip(document.getElementById('chipH'),mrH);
+  setChip(document.getElementById('chipW'),mrW);
+  document.getElementById('prevTaxH').textContent=fmt(taxH0);
+  document.getElementById('prevTaxW').textContent=fmt(taxW0);
+  renderRateTable();
+
+  /* 方案对比表（只对可灵活分配的项目） */
+  const anyActive=ITEMS.some(it=>ST.items[it.id].enabled);
+  const flexTotal=flexAlloc();
+
+  /* 固定项的扣除（赡养+继续教育）*/
+  const {h:fixedH, w:fixedW}=(() => {
+    let h=0,w=0;
+    ITEMS.forEach(it=>{
+      const s=ST.items[it.id];
+      if(!s.enabled) return;
+      if(it.id==='elderly'){
+        if(s.elderlyHEnabled) h+=(s.elderlyH==='single'?3000:1500)*12;
+        if(s.elderlyWEnabled) w+=(s.elderlyW==='single'?3000:1500)*12;
+      } else if(it.allocMode==='self'){  h+=it.yearAmt(s); }
+        else if(it.allocMode==='self2'){ w+=it.yearAmt(s); }
+    });
+    return {h,w};
+  })();
+
+  if(anyActive && (flexTotal>0 || fixedH>0 || fixedW>0)){
+    document.getElementById('scenWrap').style.display='block';
+    const scens=[
+      {name:'可分配部分全给丈夫', h:fixedH+flexTotal, w:fixedW},
+      {name:'可分配部分各50%',   h:fixedH+flexTotal*.5, w:fixedW+flexTotal*.5},
+      {name:'可分配部分全给妻子', h:fixedH, w:fixedW+flexTotal},
+    ];
+    let minT=Infinity;
+    scens.forEach(sc=>{ const t=calcTax(ST.incH,sc.h)+calcTax(ST.incW,sc.w); if(t<minT)minT=t; });
+    document.getElementById('scenBody').innerHTML=scens.map(sc=>{
+      const tH=calcTax(ST.incH,sc.h), tW=calcTax(ST.incW,sc.w);
+      const sv=(taxH0+taxW0)-tH-tW;
+      const best=Math.abs(tH+tW-minT)<1;
+      return `<tr class="${best?'best':''}">
+        <td>${sc.name}${best?'<span class="best-tag">最优</span>':''}</td>
+        <td>${fmt(sc.h)}</td><td>${fmt(sc.w)}</td>
+        <td style="color:var(--blue);font-weight:600">${fmt(tH)}</td>
+        <td style="color:var(--purple);font-weight:600">${fmt(tW)}</td>
+        <td class="g">${fmt(sv)}</td>
+      </tr>`;
+    }).join('');
+  } else {
+    document.getElementById('scenWrap').style.display='none';
+  }
+
+  /* 智能建议 */
+  const adv=document.getElementById('advice');
+  if(!anyActive){
+    adv.className='advice gray';
+    adv.innerHTML='请在第二步勾选适用的专项附加扣除项目，系统将实时生成智能分配建议。';
+    return;
+  }
+  const perW=10000, savH=perW*mrH, savW=perW*mrW;
+  let cls='green', html='';
+  if(mrH>mrW){
+    cls='green';
+    html=`<strong>✅ 推荐：将可灵活分配的扣除额优先分配给丈夫。</strong><br>
+丈夫当前边际税率 <strong>${(mrH*100).toFixed(0)}%</strong>，妻子 <strong>${(mrW*100).toFixed(0)}%</strong>。
+每万元扣除额分配给丈夫节税 <strong>${fmt(savH)}</strong>，分配给妻子仅节税 ${fmt(savW)}，
+优先给丈夫多节省 ${fmt(savH-savW)}/万元。<br>
+当前方案家庭合计节税 <strong>${fmt(saved)}</strong>，税负降低 ${fmtP(savedRate)}。`;
+  } else if(mrW>mrH){
+    cls='blue';
+    html=`<strong>✅ 推荐：将可灵活分配的扣除额优先分配给妻子。</strong><br>
+妻子当前边际税率 <strong>${(mrW*100).toFixed(0)}%</strong>，丈夫 <strong>${(mrH*100).toFixed(0)}%</strong>。
+每万元扣除额分配给妻子节税 <strong>${fmt(savW)}</strong>，分配给丈夫仅节税 ${fmt(savH)}，
+优先给妻子多节省 ${fmt(savW-savH)}/万元。<br>
+当前方案家庭合计节税 <strong>${fmt(saved)}</strong>，税负降低 ${fmtP(savedRate)}。`;
+  } else {
+    cls='amber';
+    html=`<strong>⚖️ 双方边际税率均为 ${(mrH*100).toFixed(0)}%，分配方式对总节税影响极小。</strong><br>
+可按实际情况灵活分配。当前方案共节税 <strong>${fmt(saved)}</strong>，税负降低 ${fmtP(savedRate)}。`;
+  }
+  html+=`<span class="tip">💡 注意事项：
+赡养老人扣除额不可夫妻间转移，丈夫方父母固定归丈夫，妻子方父母固定归妻子；
+住房租金须由合同承租人扣除；子女教育/房贷利息仅支持 100% 或 50% 两档；
+继续教育由本人扣除不可转移；大病医疗需在次年汇算清缴时据实填报；
+夫妻须在个税APP中互相添加为家庭成员，分配比例当年内不可变更。
+  </span>`;
+  adv.className='advice '+cls;
+  adv.innerHTML=html;
+}
+
+/* ── 初始化 ── */
+function init(){
+  document.getElementById('incH').addEventListener('input',e=>{ ST.incH=Math.max(0,Number(e.target.value)||0); compute(); });
+  document.getElementById('incW').addEventListener('input',e=>{ ST.incW=Math.max(0,Number(e.target.value)||0); compute(); });
+  ST.items['edu'].allocH=1.0;
+  ST.items['edu2'].allocH=0.0;
+  renderDedList(); renderAllocList(); renderRateTable(); compute();
+}
+init();
+</script>
+</body>
+</html>
